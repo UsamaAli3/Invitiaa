@@ -39,6 +39,7 @@ export async function sendRsvpEmail(rsvp: StoredRsvp, invitation: InvitationData
 
   const couple = `${namesInOrder(invitation)[0].en} & ${namesInOrder(invitation)[1].en}`;
   const status = rsvp.attending ? "Accepted" : "Declined";
+  const heading = isUpdate ? "RSVP updated" : "New RSVP";
   const events = rsvp.attending
     ? rsvp.events.map((id) => invitation.events.find((e) => e.id === id)?.name.en ?? id).join(", ")
     : "—";
@@ -61,14 +62,14 @@ export async function sendRsvpEmail(rsvp: StoredRsvp, invitation: InvitationData
   ];
 
   const text = [
-    `New RSVP for ${couple}`,
+    `${heading} for ${couple}`,
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
     ...(site ? ["", `All replies: ${site}/admin`] : []),
   ].join("\n");
 
   const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:auto;color:#3b2f1e">
-  <h2 style="color:#a67c2e;font-weight:normal;margin:0 0 4px">New RSVP: ${esc(couple)}</h2>
+  <h2 style="color:#a67c2e;font-weight:normal;margin:0 0 4px">${esc(heading)}: ${esc(couple)}</h2>
   <p style="margin:0 0 16px;color:#7a6a55">${esc(invitation.slug)}</p>
   <table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:14px">
     ${rows
@@ -85,7 +86,7 @@ export async function sendRsvpEmail(rsvp: StoredRsvp, invitation: InvitationData
   await getTransporter(cfg.user, cfg.pass).sendMail({
     from: { name: "Invitea RSVP", address: cfg.user },
     to: cfg.to,
-    subject: `${rsvp.attending ? "✅" : "❌"} ${status}: ${rsvp.name} — ${couple}`,
+    subject: `${rsvp.attending ? "✅" : "❌"} ${isUpdate ? heading : status}: ${rsvp.name} — ${couple}`,
     text,
     html,
   });

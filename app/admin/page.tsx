@@ -6,6 +6,7 @@ import { getInvitation, listInvitationSlugs } from "@/lib/invitations";
 import { listRsvps, type StoredRsvp } from "@/lib/rsvp-store";
 import type { InvitationData } from "@/lib/types";
 import { logout } from "./actions";
+import { DeleteRsvpForm } from "./DeleteRsvpForm";
 
 type Status = "all" | "yes" | "no";
 
@@ -147,6 +148,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
                   <th className="px-4 py-3 font-medium">Events</th>
                   <th className="px-4 py-3 font-medium">Message</th>
                   <th className="px-4 py-3 font-medium">Replied (Dubai time)</th>
+                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -165,6 +167,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
                       {dateFmt.format(new Date(r.updatedAt))}
                       {r.updatedAt !== r.createdAt && <div className="text-xs">(changed reply)</div>}
                     </td>
+                    <td className="px-4 py-3">
+                      <DeleteRsvpForm guestName={r.name} rsvpId={r.id} slug={current.slug} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -174,7 +179,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
           {/* cards on phones */}
           <ul className="mt-4 space-y-3 md:hidden">
             {shown.map((r) => (
-              <ReplyCard key={r.id} r={r} eventName={eventName} />
+              <ReplyCard key={r.id} r={r} eventName={eventName} slug={current.slug} />
             ))}
           </ul>
         </>
@@ -216,7 +221,15 @@ function Phone({ phone }: { phone: string }) {
   );
 }
 
-function ReplyCard({ r, eventName }: { r: StoredRsvp; eventName: (id: string) => string }) {
+function ReplyCard({
+  r,
+  eventName,
+  slug,
+}: {
+  r: StoredRsvp;
+  eventName: (id: string) => string;
+  slug: string;
+}) {
   return (
     <li className="glass rounded-2xl p-4">
       <div className="flex items-start justify-between gap-3">
@@ -233,6 +246,9 @@ function ReplyCard({ r, eventName }: { r: StoredRsvp; eventName: (id: string) =>
       <p className="mt-2 text-xs text-[var(--text-muted)]">
         {dateFmt.format(new Date(r.updatedAt))} (Dubai){r.updatedAt !== r.createdAt ? " · changed reply" : ""}
       </p>
+      <div className="mt-3">
+        <DeleteRsvpForm guestName={r.name} rsvpId={r.id} slug={slug} />
+      </div>
     </li>
   );
 }

@@ -252,6 +252,16 @@ export function RsvpForm({ data }: { data: InvitationData }) {
                 <T>{() => fmt(u(reply.attending ? "thanksYes" : "thanksNo"), { name: reply.name.trim() })}</T>
               </p>
               <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrors({});
+                    setStatus("idle");
+                  }}
+                  className="btn-outline inline-flex min-h-12 items-center justify-center rounded-full px-6"
+                >
+                  <T k="editReply" />
+                </button>
                 <a
                   href={shareHref()}
                   target="_blank"

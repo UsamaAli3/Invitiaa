@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Collection, Document } from "mongodb";
+import { MongoServerError, type Collection, type Document } from "mongodb";
 import { rsvpDatabase } from "./mongodb";
 import type { Rsvp } from "./rsvp-schema";
 
@@ -75,17 +75,45 @@ export async function listRsvps(slug?: string): Promise<StoredRsvp[]> {
   return documents.map(toStoredRsvp);
 }
 
-/** Allows one reply per device for each invitation. */
+/** Saves or updates one reply per device for each invitation. */
 export async function saveRsvp(input: Rsvp, deviceId: string): Promise<StoredRsvp> {
   const collection = await getCollection();
-  const now = new Date().toISOString();
-  const document: RsvpDocument = {
-    ...input,
-    id: randomUUID(),
-    createdAt: now,
-    updatedAt: now,
-    identity: identityOf(input.slug, deviceId),
+  const identity = identityOf(input.slug, deviceId);
+  const existing = await collection.findOne({ identity });
+  const now = Date.now();
+  const makeDocument = (current?: RsvpDocument): RsvpDocument => {
+    const createdAt = current?.createdAt ?? new Date(now).toISOString();
+    const updatedAt = current
+      ? new Date(Math.max(now, Date.parse(current.updatedAt) + 1)).toISOString()
+      : createdAt;
+    return {
+      ...input,
+      id: current?.id ?? randomUUID(),
+      createdAt,
+      updatedAt,
+      identity,
+    };
   };
-  await collection.insertOne(document);
-  return toStoredRsvp(document);
+
+  let document = makeDocument(existing ?? undefined);
+  try {
+    await collection.updateOne({ identity }, { $set: document }, { upsert: true });
+  } catch (error) {
+    if (!(error instanceof MongoServerError) || error.code !== 11000) throw error;
+
+    const concurrent = await collection.findOne({ identity });
+    if (!concurrent) throw error;
+    document = makeDocument(concurrent);
+    await collection.updateOne({ identity, id: concurrent.id }, { $set: document });
+  }
+
+  const saved = await collection.findOne({ identity });
+  if (!saved) throw new Error("RSVP save completed without a stored response");
+  return toStoredRsvp(saved);
+}
+
+export async function deleteRsvp(slug: string, id: string): Promise<boolean> {
+  const collection = await getCollection();
+  const result = await collection.deleteOne({ slug, id });
+  return result.deletedCount === 1;
 }

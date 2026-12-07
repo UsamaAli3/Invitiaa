@@ -56,6 +56,7 @@ export const ui = {
     ur: "شکریہ {name}۔ ہمیں آپ کی کمی محسوس ہوگی، آپ ہماری دعاؤں میں رہیں گے۔",
   },
   replySaved: { en: "Your reply has been received", ur: "آپ کا جواب موصول ہو گیا ہے" },
+  editReply: { en: "Edit my reply", ur: "اپنا جواب تبدیل کریں" },
   shareWhatsApp: { en: "Share on WhatsApp", ur: "واٹس ایپ پر شیئر کریں" },
   shareMessage: {
     en: "You are invited to celebrate with {couple}!",
