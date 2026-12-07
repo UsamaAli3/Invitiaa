@@ -52,12 +52,14 @@ function EventCard({ ev, index }: { ev: InvitationEvent; index: number }) {
           <h3 className="font-script text-[2.3rem] leading-tight text-[var(--heading-gold)]">
             <T v={ev.name} />
           </h3>
-          <p className="mt-1 flex items-start gap-2 text-[var(--text)]">
-            <span className="mt-1.5 text-gold">
-              <PinIcon />
-            </span>
-            <T v={ev.venue} />
-          </p>
+          {ev.venue && (
+            <p className="mt-1 flex items-start gap-2 text-[var(--text)]">
+              <span className="mt-1.5 text-gold">
+                <PinIcon />
+              </span>
+              <T v={ev.venue} />
+            </p>
+          )}
           {ev.note && (
             <p className="mt-3 inline-block rounded-full border border-[var(--glass-border)] bg-gold-light/25 px-3 py-1 text-[0.8rem] text-[var(--text)]">
               <T v={ev.note} />
@@ -70,7 +72,7 @@ function EventCard({ ev, index }: { ev: InvitationEvent; index: number }) {
                 href={ev.mapUrl || mapsUrl(ev.mapQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={fmt(u("viewOnMapAria"), { venue: t(ev.venue) })}
+                aria-label={fmt(u("viewOnMapAria"), { venue: t(ev.venue ?? ev.name) })}
                 className="btn-outline inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm transition-colors hover:bg-gold-light/30"
               >
                 <PinIcon />

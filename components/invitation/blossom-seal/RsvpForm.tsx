@@ -17,7 +17,7 @@ interface Reply {
   events: string[];
   message: string;
 }
-type Errors = Partial<Record<"name" | "phone" | "events" | "submit", true>>;
+type Errors = Partial<Record<"name" | "phone" | "events" | "submit" | "alreadySubmitted", true>>;
 
 const storageKey = (slug: string) => `invitea:rsvp:${slug}`;
 
@@ -143,7 +143,9 @@ export function RsvpForm({ data }: { data: InvitationData }) {
 
   const update = <K extends keyof Reply>(k: K, v: Reply[K]) => {
     setReply((r) => ({ ...r, [k]: v }));
-    if (k === "name" || k === "phone" || k === "events") setErrors((e) => ({ ...e, [k]: undefined, submit: undefined }));
+    if (k === "name" || k === "phone" || k === "events") {
+      setErrors((e) => ({ ...e, [k]: undefined, submit: undefined, alreadySubmitted: undefined }));
+    }
   };
 
   const toggleEvent = (id: string) =>
@@ -180,7 +182,22 @@ export function RsvpForm({ data }: { data: InvitationData }) {
           lang,
         }),
       });
-      if (!res.ok) throw new Error(String(res.status));
+      if (res.status === 409) {
+        setStatus("idle");
+        setErrors({ alreadySubmitted: true });
+        setShake((s) => s + 1);
+        return;
+      }
+      if (!res.ok) {
+        let serverError = "";
+        try {
+          const payload = (await res.json()) as { error?: string };
+          serverError = payload.error ?? "";
+        } catch {
+          /* ignore non-JSON response */
+        }
+        throw new Error(serverError || `Request failed (${res.status})`);
+      }
       try {
         localStorage.setItem(storageKey(data.slug), JSON.stringify(reply));
       } catch {
@@ -244,16 +261,6 @@ export function RsvpForm({ data }: { data: InvitationData }) {
                   <WhatsAppIcon />
                   <T k="shareWhatsApp" />
                 </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStatus("idle");
-                    setBurst(0);
-                  }}
-                  className="btn-outline inline-flex min-h-12 items-center justify-center rounded-full px-6 transition-colors hover:bg-gold-light/25"
-                >
-                  <T k="changeReply" />
-                </button>
               </div>
             </motion.div>
           ) : (
@@ -428,8 +435,8 @@ export function RsvpForm({ data }: { data: InvitationData }) {
                 />
               </div>
 
-              <FieldError show={errors.submit} shake={shake}>
-                <T k="errSubmit" />
+              <FieldError show={errors.submit || errors.alreadySubmitted} shake={shake}>
+                <T k={errors.alreadySubmitted ? "errAlreadySubmitted" : "errSubmit"} />
               </FieldError>
 
               <motion.button

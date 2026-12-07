@@ -3,12 +3,18 @@ import type { InvitationData } from "@/lib/types";
 /**
  * Usama & Muntaha, all events: /invite/usama-muntaha-440766
  *
- * TODO before sharing: the times and the hosts' names were not given yet.
- * Venue: Hajra Palace (Pakistan), so countdownTarget uses +05:00.
+ * TODO before sharing: the hosts' names were not given yet.
+ * Walima venue: Hajra Palace (Pakistan), so countdownTarget uses +05:00.
  */
-// All three events are at Hajra Palace (exact pin shared from Google Maps)
+// Walima venue
 const VENUE = { en: "Hajra Palace", ur: "ہاجرہ پیلس" };
 const MAP_URL = "https://maps.app.goo.gl/2urKrtcrUZPa14vk6";
+const BARAT_VENUE = {
+  en: "Qasar e Ali Marquee and Marriage Hall",
+  ur: "قصرِ علی مارکی اینڈ میرج ہال",
+};
+const BARAT_MAP_URL =
+  "https://www.google.com/maps/dir/31.1468479,72.6827184/Qasar+e+Ali+marquee+and+marriage+hall+Event+281+jb+83+puli,+Ada+83+puli,+Chak+281+JB+Dawakhary,+36200,+Pakistan/@31.2607963,72.7539238,21z/data=!4m10!4m9!1m1!4e1!1m5!1m1!1s0x392255ce5b383e63:0x7fbbb708831cdc7b!2m2!1d72.7540082!2d31.260776!3e0?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D";
 
 export const usamaMuntha: InvitationData = {
   slug: "usama-muntaha-440766",
@@ -26,7 +32,7 @@ export const usamaMuntha: InvitationData = {
     ur: "اللہ تعالیٰ کی رحمتوں اور دلوں کی خوشیوں کے ساتھ ہم آپ کو اپنی نئی زندگی کے آغاز کی خوشی میں شریک ہونے کی دعوت دیتے ہیں۔ آپ کی موجودگی ہماری خوشیوں کو مکمل کر دے گی۔",
   },
   mainDateLabel: { en: "08 · 01 · 2027", ur: "۸ جنوری ۲۰۲۷" },
-  countdownTarget: "2027-01-08T20:00:00+05:00",
+  countdownTarget: "2027-01-08T13:00:00+05:00",
   countdownLabel: { en: "Counting down to the Barat", ur: "بارات میں باقی وقت" },
   rsvpDeadline: {
     en: "Kindly respond by 1 January 2027",
@@ -38,25 +44,23 @@ export const usamaMuntha: InvitationData = {
       name: { en: "Mehndi", ur: "مہندی" },
       dateLabel: { en: "Thursday, 7 January 2027", ur: "جمعرات، ۷ جنوری ۲۰۲۷" },
       timeLabel: { en: "7:30 PM", ur: "شام ۷:۳۰" },
-      venue: VENUE,
+      mapQuery: "",
       note: { en: "Dress code: shades of yellow & green", ur: "لباس: پیلے اور سبز رنگ" },
-      mapQuery: "Hajra Palace",
-      mapUrl: MAP_URL,
     },
     {
       id: "barat",
       name: { en: "Barat", ur: "بارات" },
       dateLabel: { en: "Friday, 8 January 2027", ur: "جمعہ، ۸ جنوری ۲۰۲۷" },
-      timeLabel: { en: "8:00 PM", ur: "رات ۸:۰۰" },
-      venue: VENUE,
-      mapQuery: "Hajra Palace",
-      mapUrl: MAP_URL,
+      timeLabel: { en: "1:00 PM", ur: "دوپہر ۱:۰۰" },
+      venue: BARAT_VENUE,
+      mapQuery: "Qasar e Ali Marquee and Marriage Hall",
+      mapUrl: BARAT_MAP_URL,
     },
     {
       id: "walima",
       name: { en: "Walima", ur: "ولیمہ" },
       dateLabel: { en: "Saturday, 9 January 2027", ur: "ہفتہ، ۹ جنوری ۲۰۲۷" },
-      timeLabel: { en: "8:30 PM", ur: "رات ۸:۳۰" },
+      timeLabel: { en: "7:30 PM", ur: "شام ۷:۳۰" },
       venue: VENUE,
       note: { en: "Dinner to follow", ur: "بعد ازاں عشائیہ" },
       mapQuery: "Hajra Palace",
@@ -85,7 +89,7 @@ export const usamaMunthaWalima: InvitationData = {
   adminLabel: "Walima only",
   events: walima,
   mainDateLabel: { en: "09 · 01 · 2027", ur: "۹ جنوری ۲۰۲۷" },
-  countdownTarget: "2027-01-09T20:30:00+05:00",
+  countdownTarget: "2027-01-09T19:30:00+05:00",
   countdownLabel: { en: "Counting down to the Walima", ur: "ولیمہ میں باقی وقت" },
   occasionTitle: { en: "Walima Invitation", ur: "دعوتِ ولیمہ" },
 };

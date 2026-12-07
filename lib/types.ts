@@ -6,7 +6,7 @@ export interface InvitationEvent {
   name: Localized;
   dateLabel: Localized;
   timeLabel: Localized;
-  venue: Localized;
+  venue?: Localized;
   note?: Localized;
   /** Free-text Google Maps search, e.g. "Atlantis The Palm Dubai". Empty hides the map button. */
   mapQuery: string;

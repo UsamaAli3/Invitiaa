@@ -82,10 +82,11 @@ Write Urdu dates and times with Urdu digits in the data. The template converts o
 
 - The form `POST`s JSON to `/api/rsvp`: `{ slug, name, phone, attending, events[], message, lang }`.
 - The route validates it with zod (`lib/rsvp-schema.ts`), checks the slug exists, and keeps only event ids that belong to that invitation.
-- `lib/rsvp-store.ts` writes to **`.data/rsvps.json`** (git-ignored). Writes are serialised and atomic, and each record gets `id`, `createdAt` and `updatedAt`. A guest replying again with the same phone number (or the same name, if no phone) **updates** their record instead of adding a duplicate.
-- The guest's browser also keeps their reply in `localStorage` (`invitea:rsvp:<slug>`), so a returning guest sees their answer and can change it.
+- `lib/rsvp-store.ts` writes to MongoDB, using `MONGODB_URI` and `MONGODB_DB`. A unique device identity index allows one reply per device for each invitation; repeat submissions are rejected. Each record gets `id`, `createdAt` and `updatedAt`.
+- The API stores an HTTP-only device cookie after the first successful RSVP. The browser also keeps the reply in `localStorage` (`invitea:rsvp:<slug>`) so the guest sees the saved confirmation when they return.
+- Set `MONGODB_URI` and optionally `MONGODB_DB` in the server environment (or local `.env.local`). For Atlas, allow the app server's IP address in the cluster network access settings. Do not commit credentials.
 
-- **Email notice:** each reply (and each changed reply) is also emailed to the host through Gmail (`lib/rsvp-email.ts`). It is sent after the guest's response, so a slow or failed email never blocks or loses an RSVP. Set in `.env.local`:
+- **Email notice:** each accepted reply is also emailed to the host through Gmail (`lib/rsvp-email.ts`). It is sent after the guest's response, so a slow or failed email never blocks or loses an RSVP. Set in `.env.local`:
 
   ```bash
   GMAIL_USER=sender@gmail.com            # the Gmail account that sends
@@ -94,8 +95,6 @@ Write Urdu dates and times with Urdu digits in the data. The template converts o
   ```
 
   Without `GMAIL_USER` / `GMAIL_APP_PASSWORD`, emails are skipped (a warning is logged) and RSVPs still save.
-
-⚠️ The JSON file works for local development and a single long-running server only. On serverless hosting (e.g. Vercel) the filesystem is read-only or temporary, so replace `saveRsvp()` with a database insert before launch. Its signature can stay the same.
 
 ## RSVP dashboard (`/admin`)
 

@@ -42,6 +42,10 @@ export const ui = {
     en: "Something went wrong. Please try again.",
     ur: "کچھ غلط ہو گیا۔ براہِ کرم دوبارہ کوشش کریں۔",
   },
+  errAlreadySubmitted: {
+    en: "This device has already submitted an RSVP for this invitation.",
+    ur: "اس ڈیوائس سے اس دعوت نامے کے لیے جواب پہلے ہی بھیجا جا چکا ہے۔",
+  },
 
   thanksYes: {
     en: "Thank you, {name}! We can’t wait to celebrate with you.",
@@ -57,7 +61,6 @@ export const ui = {
     en: "You are invited to celebrate with {couple}!",
     ur: "{couple} کی خوشیوں میں آپ مدعو ہیں!",
   },
-  changeReply: { en: "Change my reply", ur: "اپنا جواب تبدیل کریں" },
 
   madeWith: { en: "Made with Invitea", ur: "Invitea کے ساتھ تیار کیا گیا" },
   playMusic: { en: "Play music", ur: "موسیقی چلائیں" },

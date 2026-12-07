@@ -1,10 +1,14 @@
-import { after, NextResponse } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
+import { MongoServerError } from "mongodb";
 import { rsvpSchema } from "@/lib/rsvp-schema";
 import { getInvitation } from "@/lib/invitations";
 import { saveRsvp } from "@/lib/rsvp-store";
 import { sendRsvpEmail } from "@/lib/rsvp-email";
 
-export async function POST(request: Request) {
+const DEVICE_COOKIE = "invitea-rsvp-device";
+
+export async function POST(request: NextRequest) {
   let body: unknown;
   try {
     body = await request.json();
@@ -34,16 +38,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Unknown events" }, { status: 400 });
   }
 
+  const existingDeviceId = request.cookies.get(DEVICE_COOKIE)?.value;
+  const deviceId = existingDeviceId || randomUUID();
+
   try {
-    const saved = await saveRsvp(data);
+    const saved = await saveRsvp(data, deviceId);
     // Email the host after the response is sent, so the guest never waits on Gmail.
     after(() =>
       sendRsvpEmail(saved, invitation, saved.createdAt !== saved.updatedAt).catch((err) =>
         console.error("RSVP email failed", err),
       ),
     );
-    return NextResponse.json({ ok: true, id: saved.id }, { status: 200 });
+    const response = NextResponse.json({ ok: true, id: saved.id }, { status: 200 });
+    if (!existingDeviceId) {
+      response.cookies.set(DEVICE_COOKIE, deviceId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
+    return response;
   } catch (err) {
+    if (err instanceof MongoServerError && err.code === 11000) {
+      return NextResponse.json(
+        { ok: false, error: "This device has already submitted an RSVP for this invitation" },
+        { status: 409 },
+      );
+    }
     console.error("RSVP save failed", err);
     return NextResponse.json({ ok: false, error: "Could not save" }, { status: 500 });
   }
