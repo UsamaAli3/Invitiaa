@@ -38,7 +38,7 @@ export interface InvitationData {
   defaultLang: Lang;
   /** Optional real photo for the hero. When absent the illustrated scene is used. */
   heroImage?: string;
-  /** Optional background music. Only plays after the guest taps the music button. */
+  /** Optional background music URL. Defaults to the track in public/music. */
   musicUrl?: string;
   /** Small line above the names in the hero, e.g. "We are getting married". Falls back to occasionTitle. */
   heroKicker?: Localized;

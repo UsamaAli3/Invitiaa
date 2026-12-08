@@ -43,7 +43,26 @@ function Invitation({ data }: { data: InvitationData }) {
   const [sealed, setSealed] = useState(true);
   const [contentMounted, setContentMounted] = useState(false);
   const [heroStarted, setHeroStarted] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const musicSrc = data.musicUrl ?? "/music/Beauty(chosic.com).mp3";
+
+  const startMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    void audio.play().catch((error: unknown) => {
+      setMusicPlaying(false);
+      console.warn("Background music could not start", error);
+    });
+  }, []);
+
+  const toggleMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) startMusic();
+    else audio.pause();
+  }, [startMusic]);
 
   // Lock page scroll while the envelope is shown.
   useIsoLayoutEffect(() => {
@@ -67,16 +86,23 @@ function Invitation({ data }: { data: InvitationData }) {
     return () => cancel(id);
   }, [data.heroImage]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      audioRef.current?.pause();
+    },
+    [],
+  );
 
   const onOpenStart = useCallback(() => {
     setContentMounted(true);
+    startMusic();
     // The Bismillah font isn't needed until the hero shows; fetch it now.
     const amiri = getComputedStyle(document.documentElement).getPropertyValue("--font-amiri").trim();
     if (amiri && document.fonts) document.fonts.load(`16px ${amiri}`, "بسم").catch(() => {});
     // Start drawing the arch while the envelope cover fades out.
     timer.current = window.setTimeout(() => setHeroStarted(true), 1450);
-  }, []);
+  }, [startMusic]);
   const onOpened = useCallback(() => {
     setSealed(false);
     setHeroStarted(true);
@@ -84,6 +110,14 @@ function Invitation({ data }: { data: InvitationData }) {
 
   return (
     <div className="bs-root relative overflow-x-clip">
+      <audio
+        ref={audioRef}
+        src={musicSrc}
+        loop
+        preload="none"
+        onPlay={() => setMusicPlaying(true)}
+        onPause={() => setMusicPlaying(false)}
+      />
       <ScrollProgress />
       <LanguageToggle />
       <AnimatePresence>
@@ -106,7 +140,7 @@ function Invitation({ data }: { data: InvitationData }) {
         </div>
       )}
 
-      {data.musicUrl && <MusicToggle src={data.musicUrl} visible={!sealed} />}
+      <MusicToggle visible={!sealed} playing={musicPlaying} onToggle={toggleMusic} />
     </div>
   );
 }

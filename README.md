@@ -28,6 +28,8 @@ Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://invitea.ae`) in production so canonica
 
 Language: `?lang=ur` or `#ur` in the link forces Urdu; otherwise the guest's last choice (localStorage), otherwise `defaultLang`.
 
+The invitation's background music starts when the guest opens the envelope, loops continuously, and can be muted or resumed with the speaker button in the bottom-right corner. The default track is `public/music/Beauty(chosic.com).mp3`; set `musicUrl` on an invitation to use a different track.
+
 ## Creating a new invitation
 
 1. Add a file in `data/`, e.g. `data/sara-bilal.ts`:

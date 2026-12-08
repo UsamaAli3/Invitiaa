@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion, useScroll } from "motion/react";
-import { useEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
 /** Thin gold reading-progress bar; grows from the start edge (flips in RTL). */
@@ -17,40 +16,24 @@ export function ScrollProgress() {
   );
 }
 
-/** Background music toggle. Audio only loads/plays after the guest taps it. */
-export function MusicToggle({ src, visible }: { src: string; visible: boolean }) {
+/** Bottom-corner playback control for the invitation's looping background music. */
+export function MusicToggle({
+  visible,
+  playing,
+  onToggle,
+}: {
+  visible: boolean;
+  playing: boolean;
+  onToggle: () => void;
+}) {
   const { u } = useLang();
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => () => audioRef.current?.pause(), []);
-
-  const toggle = async () => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(src);
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.6;
-    }
-    const a = audioRef.current;
-    if (playing) {
-      a.pause();
-      setPlaying(false);
-    } else {
-      try {
-        await a.play();
-        setPlaying(true);
-      } catch {
-        setPlaying(false);
-      }
-    }
-  };
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.button
           type="button"
-          onClick={toggle}
+          onClick={onToggle}
           aria-pressed={playing}
           aria-label={playing ? u("pauseMusic") : u("playMusic")}
           className="glass fixed bottom-4 end-4 z-[55] flex h-12 w-12 items-center justify-center rounded-full text-gold-deep"
@@ -59,11 +42,16 @@ export function MusicToggle({ src, visible }: { src: string; visible: boolean })
           exit={{ opacity: 0 }}
           whileTap={{ scale: 0.92 }}
         >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-            <path d="M9 18V5l11-2v13" />
-            <circle cx="6.5" cy="18" r="2.5" />
-            <circle cx="17.5" cy="16" r="2.5" />
-            {!playing && <path d="M3 3l18 18" />}
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+            {playing ? (
+              <>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M19 5a10 10 0 0 1 0 14" />
+              </>
+            ) : (
+              <path d="m16 9 5 6m0-6-5 6" />
+            )}
           </svg>
         </motion.button>
       )}
