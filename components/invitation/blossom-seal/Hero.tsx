@@ -35,7 +35,7 @@ export function Hero({ data, started }: { data: InvitationData; started: boolean
 
   // Names are revealed like ink drawn across the line (start → end, mirrored in RTL).
   const clipFrom = dir === "rtl" ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
-  const nameCls = `font-script text-gold-rich ${ur ? "text-[clamp(2.4rem,11vw,4.4rem)]" : "text-[clamp(2.9rem,13.5vw,6rem)] leading-[1.15]"}`;
+  const nameCls = `font-script ${ur ? "text-[clamp(2.4rem,11vw,4.4rem)]" : "text-[clamp(2.5rem,11vw,6rem)] leading-[1.15]"}`;
 
   return (
     <header ref={ref} className="relative isolate flex min-h-svh flex-col items-center overflow-hidden">
@@ -75,13 +75,16 @@ export function Hero({ data, started }: { data: InvitationData; started: boolean
         </motion.p>
 
         <motion.h1
-          className="mt-2 flex flex-wrap items-baseline justify-center gap-x-[0.25em] px-2"
+          className="mt-2 flex w-full max-w-full flex-wrap items-baseline justify-center gap-x-[0.25em] px-2"
           initial={{ clipPath: clipFrom, opacity: 0 }}
           animate={started ? { clipPath: "inset(0 0% 0 0%)", opacity: 1 } : { clipPath: clipFrom, opacity: 0 }}
           transition={{ delay: 1.5, duration: 2, ease: [0.45, 0, 0.2, 1] }}
         >
           <span className={nameCls}>
-            <T v={namesInOrder(data)[0]} className={ur ? "!leading-[1.6]" : undefined} />
+            <T
+              v={namesInOrder(data)[0]}
+              className={`text-gold-rich ${ur ? "!leading-[1.6]" : ""}`}
+            />
           </span>
           <span
             className={`mx-[0.12em] text-[#a8833f] ${ur ? "font-arabic text-[clamp(1.4rem,6vw,2.2rem)]" : "font-script text-[clamp(1.8rem,8vw,3.4rem)]"}`}
@@ -90,7 +93,10 @@ export function Hero({ data, started }: { data: InvitationData; started: boolean
             <T k="and" className={ur ? "font-arabic !leading-none" : undefined} />
           </span>
           <span className={nameCls}>
-            <T v={namesInOrder(data)[1]} className={ur ? "!leading-[1.6]" : undefined} />
+            <T
+              v={namesInOrder(data)[1]}
+              className={`text-gold-rich ${ur ? "!leading-[1.6]" : ""}`}
+            />
           </span>
         </motion.h1>
 

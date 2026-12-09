@@ -113,14 +113,14 @@ export function Envelope({
             transition={{ delay: opening ? 0.85 : 0, duration: 0.7, ease: "easeOut" }}
             aria-hidden={!opening}
           >
-            <span className="font-script text-shimmer text-[15cqw] leading-tight">
-              <T v={namesInOrder(data)[0]} />
+            <span className="font-script text-[15cqw] leading-tight">
+              <T v={namesInOrder(data)[0]} className="text-shimmer" />
             </span>
             <span className="font-script text-gold-deep text-[8cqw] leading-none">
               <T k="and" />
             </span>
-            <span className="font-script text-shimmer text-[15cqw] leading-tight">
-              <T v={namesInOrder(data)[1]} />
+            <span className="font-script text-[15cqw] leading-tight">
+              <T v={namesInOrder(data)[1]} className="text-shimmer" />
             </span>
             <span className="mt-[3cqw] font-display tracking-[0.25em] text-muted text-[4.2cqw]">
               <T v={data.mainDateLabel} />
